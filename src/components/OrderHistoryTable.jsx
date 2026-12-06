@@ -2,7 +2,7 @@ import { Fragment, useState } from 'react'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { formatCurrency, formatDateTime } from '../utils/format'
 import StatusBadge from './StatusBadge'
-import { StackTableWrap, stackTableClass } from './StackTable'
+import { StackTableWrap } from './StackTable'
 
 function formatModifiers(mods) {
   if (!mods || typeof mods !== 'object') return null
@@ -56,6 +56,8 @@ export default function OrderHistoryTable({
   emptyMessage = 'Henüz sipariş bulunmuyor.',
   title = 'Geçmiş Siparişler ve Hareketler',
   subtitle = 'Her siparişin ürün kalemleri, miktar ve birim fiyatı',
+  showDealer = false,
+  renderAction,
 }) {
   const [expandedIds, setExpandedIds] = useState(() => new Set())
 
@@ -67,6 +69,8 @@ export default function OrderHistoryTable({
       return next
     })
   }
+
+  const colCount = 5 + (showDealer ? 1 : 0) + (renderAction ? 1 : 0)
 
   return (
     <div className="bg-white border border-gray-200 rounded-sm">
@@ -98,6 +102,11 @@ export default function OrderHistoryTable({
                           {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
                         </span>
                         <div className="min-w-0">
+                          {showDealer && (
+                            <p className="text-sm font-medium text-gray-900 break-words mb-0.5">
+                              {order.dealers?.name || '-'}
+                            </p>
+                          )}
                           <p className="text-xs font-medium text-gray-800">
                             {formatDateTime(order.created_at)}
                           </p>
@@ -114,6 +123,10 @@ export default function OrderHistoryTable({
                       </div>
                     </div>
                   </button>
+                  {renderAction && (() => {
+                    const action = renderAction(order)
+                    return action ? <div className="mt-2 flex justify-end">{action}</div> : null
+                  })()}
                   {open && (
                     <div className="mt-3 pl-6 pr-1 py-2 bg-[#580F1C]/[0.03] rounded-sm">
                       <OrderItemsList items={items} />
@@ -125,17 +138,25 @@ export default function OrderHistoryTable({
           </div>
 
           {/* Masaüstü: tablo */}
+          {/* stack-table sınıfı yok: mobilde kartlar var, tablo yalnızca md+ */}
+          <div className="hidden md:block">
           <StackTableWrap>
-            <table className={`${stackTableClass()} hidden md:table`}>
+            <table className="w-full max-w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-100 bg-gray-50">
                   <th className="w-8 px-3 py-2.5" />
                   <th className="text-left px-5 py-2.5 text-xs font-medium text-gray-500">
                     Tarih / Saat
                   </th>
+                  {showDealer && (
+                    <th className="text-left px-5 py-2.5 text-xs font-medium text-gray-500">Bayi</th>
+                  )}
                   <th className="text-left px-5 py-2.5 text-xs font-medium text-gray-500">Sipariş</th>
                   <th className="text-left px-5 py-2.5 text-xs font-medium text-gray-500">Durum</th>
                   <th className="text-right px-5 py-2.5 text-xs font-medium text-gray-500">Toplam</th>
+                  {renderAction && (
+                    <th className="text-right px-5 py-2.5 text-xs font-medium text-gray-500">İşlem</th>
+                  )}
                 </tr>
               </thead>
               <tbody>
@@ -155,6 +176,11 @@ export default function OrderHistoryTable({
                         <td className="px-5 py-3 text-xs text-gray-700 font-medium whitespace-nowrap">
                           {formatDateTime(order.created_at)}
                         </td>
+                        {showDealer && (
+                          <td className="px-5 py-3 text-sm text-gray-900">
+                            {order.dealers?.name || '-'}
+                          </td>
+                        )}
                         <td className="px-5 py-3 text-xs text-gray-500">
                           #{String(order.id).slice(0, 8)}
                           <span className="text-gray-400 ml-2">{items.length} kalem</span>
@@ -165,10 +191,18 @@ export default function OrderHistoryTable({
                         <td className="px-5 py-3 text-right font-semibold text-gray-900">
                           {formatCurrency(order.total_amount)}
                         </td>
+                        {renderAction && (
+                          <td
+                            className="px-5 py-3 text-right"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            {renderAction(order)}
+                          </td>
+                        )}
                       </tr>
                       {open && (
                         <tr className="bg-[#580F1C]/[0.03]">
-                          <td colSpan={5} className="px-5 py-3">
+                          <td colSpan={colCount} className="px-5 py-3">
                             <OrderItemsList items={items} />
                           </td>
                         </tr>
@@ -179,6 +213,7 @@ export default function OrderHistoryTable({
               </tbody>
             </table>
           </StackTableWrap>
+          </div>
         </>
       )}
     </div>

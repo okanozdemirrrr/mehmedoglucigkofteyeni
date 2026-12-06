@@ -10,6 +10,7 @@ import { lazyWithRetry } from './lib/lazyWithRetry'
 const Login = lazyWithRetry(() => import('./pages/Login'), 'Giriş')
 const BayiBasvuru = lazyWithRetry(() => import('./pages/BayiBasvuru'), 'Bayi başvurusu')
 const AdminDashboard = lazyWithRetry(() => import('./pages/admin/AdminDashboard'), 'Admin paneli')
+const AdminOrders = lazyWithRetry(() => import('./pages/admin/AdminOrders'), 'Siparişler')
 const DealerList = lazyWithRetry(() => import('./pages/admin/DealerList'), 'Bayi listesi')
 const DealerProfile = lazyWithRetry(() => import('./pages/admin/DealerProfile'), 'Bayi profili')
 const MenuManagement = lazyWithRetry(() => import('./pages/admin/MenuManagement'), 'Menü yönetimi')
@@ -103,6 +104,7 @@ export default function App() {
           <Route element={<ProtectedRoute allowedRoles={['ADMIN']} />}>
             <Route element={<Layout />}>
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
+              <Route path="/admin/siparisler" element={<AdminOrders />} />
               <Route path="/admin/bayiler" element={<DealerList />} />
               <Route path="/admin/bayiler/:dealerId" element={<DealerProfile />} />
               <Route path="/admin/basvurular" element={<DealerApplications />} />

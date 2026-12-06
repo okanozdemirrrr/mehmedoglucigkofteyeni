@@ -16,6 +16,15 @@ dist-ssr
 APP_REVIEW_NOTES.md
 screenshots/
 
+# Android signing & Firebase secrets (ASLA repoya girmemeli)
+*.jks
+*.keystore
+keystore.properties
+android/keystore.properties
+android/app/keystore.properties
+google-services.json
+android/app/google-services.json
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

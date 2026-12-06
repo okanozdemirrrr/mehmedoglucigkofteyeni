@@ -7,27 +7,23 @@ ALTER TABLE public.products
   ADD COLUMN IF NOT EXISTS product_code TEXT;
 
 -- Sequence'i mevcut en yüksek URN numarasına hizala
-SELECT setval(
-  'public.product_code_seq',
-  GREATEST(
-    COALESCE(
-      (
-        SELECT MAX(
-          CASE
-            WHEN product_code ~ '^URN-[0-9]+$'
-              THEN NULLIF(regexp_replace(product_code, '^URN-', ''), '')::INTEGER
-            ELSE NULL
-          END
-        )
-        FROM public.products
-        WHERE product_code IS NOT NULL
-      ),
-      0
+-- (hiç kod yoksa setval(1, false) → ilk nextval 1 döner; setval 0 kabul etmez)
+WITH mx AS (
+  SELECT COALESCE(
+    MAX(
+      CASE
+        WHEN product_code ~ '^URN-[0-9]+$'
+          THEN NULLIF(regexp_replace(product_code, '^URN-', ''), '')::INTEGER
+        ELSE NULL
+      END
     ),
     0
-  ),
-  true
-);
+  ) AS n
+  FROM public.products
+  WHERE product_code IS NOT NULL
+)
+SELECT setval('public.product_code_seq', GREATEST(n, 1), n > 0)
+FROM mx;
 
 -- Boş kodlu ürünlere sırayla kod ata
 WITH ordered AS (

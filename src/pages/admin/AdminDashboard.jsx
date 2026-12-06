@@ -6,17 +6,9 @@ import { formatCurrency, formatDate } from '../../utils/format'
 import StatusBadge from '../../components/StatusBadge'
 import { StackTableWrap, stackTableClass } from '../../components/StackTable'
 
-const NEXT_STATUS = {
-  PENDING: 'PREPARING',
-  PREPARING: 'ON_THE_WAY',
-  ON_THE_WAY: 'DELIVERED',
-}
+import { ACTIVE_STATUSES, NEXT_STATUS, NEXT_STATUS_ACTION_LABELS } from '../../lib/orderStatus'
 
-const STATUS_LABELS = {
-  PREPARING: 'Hazırla',
-  ON_THE_WAY: 'Yola Çıkar',
-  DELIVERED: 'Teslim Et',
-}
+const STATUS_LABELS = NEXT_STATUS_ACTION_LABELS
 
 /** PENDING siparişler yalnızca admin "Onayla" ile PREPARING'e alınır */
 const APPROVE_STATUS = 'PREPARING'
@@ -33,6 +25,7 @@ export default function AdminDashboard() {
   const [approvingOrderId, setApprovingOrderId] = useState(null)
   const [loading, setLoading] = useState(true)
   const [expandedOrders, setExpandedOrders] = useState({})
+  const [orderError, setOrderError] = useState('')
 
   useEffect(() => {
     void fetchDashboardData()
@@ -87,7 +80,7 @@ export default function AdminDashboard() {
         .select(
           'id, total_amount, status, created_at, dealers ( name ), order_items ( id, quantity, unit_price, product:products ( name, product_code ), selected_modifiers_jsonb )'
         )
-        .in('status', ['PENDING', 'PREPARING', 'ON_THE_WAY'])
+        .in('status', ACTIVE_STATUSES)
         .order('created_at', { ascending: false })
         .limit(60),
       supabase
@@ -158,7 +151,12 @@ export default function AdminDashboard() {
       .update({ status: newStatus })
       .eq('id', orderId)
 
-    if (!error) fetchDashboardData()
+    if (error) {
+      setOrderError('Sipariş durumu güncellenemedi: ' + error.message)
+      return
+    }
+    setOrderError('')
+    await fetchDashboardData({ silent: true })
   }
 
   async function approveOrder(orderId) {
@@ -220,10 +218,24 @@ export default function AdminDashboard() {
       {/* Orta: Aktif Operasyon + Arşiv */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 bg-white border border-gray-200 rounded-sm">
-          <div className="px-5 py-4 border-b border-gray-200">
-            <h2 className="text-sm font-semibold text-gray-900">Aktif Operasyon</h2>
-            <p className="text-xs text-gray-400 mt-0.5">Onay bekleyen, hazırlanan ve yoldaki siparişler</p>
+          <div className="px-5 py-4 border-b border-gray-200 flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="text-sm font-semibold text-gray-900">Aktif Operasyon</h2>
+              <p className="text-xs text-gray-400 mt-0.5">Onay bekleyen, hazırlanan ve yoldaki siparişler</p>
+            </div>
+            <Link
+              to="/admin/siparisler"
+              className="shrink-0 inline-flex items-center min-h-11 text-xs font-medium text-[#580F1C] hover:underline"
+            >
+              Tüm siparişler →
+            </Link>
           </div>
+
+          {orderError && (
+            <p className="mx-5 mt-4 text-sm text-red-700 bg-red-50 border border-red-200 rounded-sm px-3 py-2">
+              {orderError}
+            </p>
+          )}
 
           {activeOrders.length === 0 ? (
             <p className="px-5 py-8 text-sm text-gray-400 text-center">Aktif sipariş bulunmuyor.</p>
@@ -345,9 +357,17 @@ export default function AdminDashboard() {
         </div>
 
         <div className="bg-white border border-gray-200 rounded-sm">
-          <div className="px-5 py-4 border-b border-gray-200">
-            <h2 className="text-sm font-semibold text-gray-900">Son 7 Gün Arşivi</h2>
-            <p className="text-xs text-gray-400 mt-0.5">Teslim edilen siparişler</p>
+          <div className="px-5 py-4 border-b border-gray-200 flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="text-sm font-semibold text-gray-900">Son 7 Gün Arşivi</h2>
+              <p className="text-xs text-gray-400 mt-0.5">Teslim edilen siparişler</p>
+            </div>
+            <Link
+              to="/admin/siparisler"
+              className="shrink-0 inline-flex items-center min-h-11 text-xs font-medium text-[#580F1C] hover:underline"
+            >
+              Tümü →
+            </Link>
           </div>
 
           {archivedOrders.length === 0 ? (

@@ -1,9 +1,9 @@
 {
   "appId": "com.mergen.mehmedoglu",
-  "appName": "Mehmedoglu B2B",
+  "appName": "Mehmedoğlu Çiğköfte",
   "webDir": "dist",
   "server": {
-    "cleartext": true,
+    "cleartext": false,
     "androidScheme": "https",
     "iosScheme": "https"
   },

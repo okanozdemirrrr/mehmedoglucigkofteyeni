@@ -3,6 +3,7 @@ import {
   LayoutDashboard,
   Users,
   ClipboardList,
+  Package,
   UtensilsCrossed,
   RotateCcw,
   Settings,
@@ -12,6 +13,7 @@ import logoSidebar from '../assets/logo-thumb.webp'
 
 const ADMIN_ITEMS = [
   { to: '/admin/dashboard', label: 'Dashboard', Icon: LayoutDashboard },
+  { to: '/admin/siparisler', label: 'Siparişler', Icon: Package },
   { to: '/admin/bayiler', label: 'Bayiler', Icon: Users },
   { to: '/admin/basvurular', label: 'Bayi Başvuruları', Icon: ClipboardList },
   { to: '/admin/menu', label: 'Menü Yönetimi', Icon: UtensilsCrossed },
