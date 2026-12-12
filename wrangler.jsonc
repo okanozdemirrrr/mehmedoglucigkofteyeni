@@ -3,6 +3,8 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "mehmedoglucigkofte",
   "compatibility_date": "2025-09-01",
+  // *.workers.dev adresi açık kalsın (deploy'lar kapatmasın)
+  "workers_dev": true,
   "assets": {
     "directory": "./dist",
     // /admin/siparisler gibi React Router adresleri yenilemede index.html'e düşsün
