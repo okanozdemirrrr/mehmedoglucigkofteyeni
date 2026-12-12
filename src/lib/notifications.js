@@ -98,7 +98,9 @@ export async function showLocalNotification(title, body, extra = {}) {
           title,
           body,
           extra,
-          schedule: { at: new Date(Date.now() + 250) },
+          // schedule yok → anında gösterilir. Zamanlanmış/kesin alarm Android 12+'da
+          // "Alarmlar ve hatırlatıcılar" ayar ekranını açtırır (izni manifestte kapalı).
+          isExactNotification: false,
         },
       ],
     })
