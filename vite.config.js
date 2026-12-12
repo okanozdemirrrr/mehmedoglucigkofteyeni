@@ -1,9 +1,19 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { existsSync, readFileSync } from 'node:fs'
+
+// Android push yalnızca google-services.json varsa açık: yoksa
+// PushNotifications.register() Firebase başlatılmadığı için uygulamayı çökertir.
+const googleServicesPath = new URL('./android/app/google-services.json', import.meta.url)
+const androidPushEnabled =
+  existsSync(googleServicesPath) && readFileSync(googleServicesPath, 'utf8').trim().length > 0
 
 export default defineConfig({
-  // Web (Vercel): mutlak '/' — /admin/... F5'te ./assets 404 olmasın
+  define: {
+    __ANDROID_PUSH_ENABLED__: JSON.stringify(androidPushEnabled),
+  },
+  // Web (Cloudflare Pages): mutlak '/' — /admin/... F5'te ./assets 404 olmasın
   // Capacitor: npm run build:mobile → vite --base ./ ile göreli yol
   base: '/',
   plugins: [react(), tailwindcss()],

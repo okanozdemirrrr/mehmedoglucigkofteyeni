@@ -1,10 +1,11 @@
-function isVercelHost() {
+function isHostedDeploy() {
   if (typeof window === 'undefined') return false
-  return window.location.hostname.includes('vercel.app')
+  const host = window.location.hostname
+  return host !== 'localhost' && host !== '127.0.0.1'
 }
 
 export default function SetupRequired() {
-  const onVercel = isVercelHost()
+  const onVercel = isHostedDeploy()
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
@@ -16,13 +17,13 @@ export default function SetupRequired() {
         {onVercel ? (
           <>
             <p className="text-sm text-gray-600 mb-4">
-              Bu site Vercel&apos;de çalışıyor. Yerel <code className="text-xs bg-gray-100 px-1">.env</code>{' '}
-              dosyası deploy&apos;a dahil edilmez — değişkenleri Vercel panelinden tanımlamanız gerekir.
+              Bu site bir barındırma servisinde çalışıyor. Yerel <code className="text-xs bg-gray-100 px-1">.env</code>{' '}
+              dosyası deploy&apos;a dahil edilmez — değişkenleri barındırma panelinden tanımlamanız gerekir.
             </p>
             <ol className="text-sm text-gray-600 space-y-2 mb-4 list-decimal list-inside">
-              <li>Vercel → Projeniz → <strong>Settings</strong> → <strong>Environment Variables</strong></li>
-              <li>Aşağıdaki iki değişkeni ekleyin (Production, Preview, Development)</li>
-              <li><strong>Redeploy</strong> yapın — Vite değişkenleri build sırasında gömer</li>
+              <li>Cloudflare → Workers &amp; Pages → Projeniz → <strong>Settings</strong> → <strong>Variables and Secrets</strong></li>
+              <li>Aşağıdaki iki değişkeni ekleyin (Production ve Preview)</li>
+              <li><strong>Retry deployment</strong> ile yeniden yayınlayın — Vite değişkenleri build sırasında gömer</li>
             </ol>
           </>
         ) : (

@@ -1,3 +1,4 @@
+/* global __ANDROID_PUSH_ENABLED__ */
 import { Capacitor } from '@capacitor/core'
 import { supabase } from './supabaseClient'
 
@@ -45,6 +46,11 @@ export function registerPushToken(existingUserId) {
 }
 
 async function registerNativePush() {
+  // google-services.json olmadan derlenen Android build'inde Firebase yok → register() çöker
+  if (Capacitor.getPlatform() === 'android' && !__ANDROID_PUSH_ENABLED__) {
+    console.warn('Android push kapalı: android/app/google-services.json bulunamadı (build zamanı).')
+    return null
+  }
   try {
     const { PushNotifications } = await import('@capacitor/push-notifications')
 
